@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Kes - Suspek & Akta Berkaitan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcf7f);
+            animation: colorWave 3s linear infinite;
+        }
+
+        @keyframes colorWave {
+            0%, 100% {
+                transform: translateX(-100%);
+            }
+            50% {
+                transform: translateX(100%);
+            }
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .warning-banner {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 24px;
+            color: white;
+        }
+
+        .suspects-icon {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .acts-icon {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .case-icon {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+
+        h2 {
+            color: #2c3e50;
+            font-size: 1.5em;
+        }
+
+        .suspect-item, .act-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .suspect-item:hover, .act-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .suspect-name, .act-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .suspect-role {
+            color: #e74c3c;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .suspect-details, .act-details {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .act-section {
+            background: #fff3cd;
+            padding: 8px 12px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 8px;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .case-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .info-value {
+            color: #2c3e50;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+            margin-top: 40px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: relative;
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Analisis Kes & Pendakwaan</h1>
+            <p class="subtitle">Analisa Suspek Utama & Akta Berkaitan</p>
+        </div>
+
+        <div class="warning-banner">
+            ⚠️ <strong>PENTING:</strong> Maklumat ini adalah untuk tujuan rujukan sahaja. Sila rujuk pihak berkuasa untuk tindakan rasmi.
+        </div>
+
+        <div class="content-grid">
+            <!-- Maklumat Kes -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon case-icon">📁</div>
+                    <h2>Maklumat Kes</h2>
+                </div>
+                <div class="case-info">
+                    <div class="info-item">
+                        <span class="info-label">Nama Kes:</span>
+                        <span class="info-value">[Masukkan Nama Kes]</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Tarikh Kejadian:</span>
+                        <span class="info-value">[Masukkan Tarikh]</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Lokasi:</span>
+                        <span class="info-value">[Masukkan Lokasi]</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Status:</span>
+                        <span class="status-badge status-pending">Siasatan</span>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="showDetails()">Lihat Butiran</button>
+                    <button class="btn btn-secondary" onclick="printReport()">Cetak Laporan</button>
+                </div>
+            </div>
+
+            <!-- Senarai Suspek -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon suspects-icon">👥</div>
+                    <h2>Suspek Utama</h2>
+                </div>
+                
+                <div class="suspect-item" onclick="toggleDetails(this)">
+                    <div class="suspect-name">Pelajar 1: Kak M</div>
+                    <div class="suspect-role">Peranan: Pelaku Utama</div>
+                    <div class="suspect-details">
+                        <strong>Tuduhan:</strong> Terlibat dalam aktiviti buli fizikal dan mental terhadap mangsa
+                        <br><strong>Bukti:</strong> Keterangan saksi, rakaman CCTV (jika ada)
+                    </div>
+                </div>
+
+                <div class="suspect-item" onclick="toggleDetails(this)">
+                    <div class="suspect-name">Pelajar 2: [Nama Pelajar]</div>
+                    <div class="suspect-role">Peranan: Pelaku Bersama</div>
+                    <div class="suspect-details">
+                        <strong>Tuduhan:</strong> Terlibat dalam aktiviti buli bersama Pelajar 1
+                        <br><strong>Bukti:</strong> Keterangan saksi
+                    </div>
+                </div>
+
+                <div class="suspect-item" onclick="toggleDetails(this)">
+                    <div class="suspect-name">Ketua Warden: Ustaz Azhari</div>
+                    <div class="suspect-role">Peranan: Kecuaian/Penyalahgunaan Kuasa</div>
+                    <div class="suspect-details">
+                        <strong>Tuduhan:</strong> Gagal mengambil tindakan, melindungi pelajar tertentu
+                        <br><strong>Bukti:</strong> Laporan aduan yang tidak diambil tindakan
+                    </div>
+                </div>
+            </div>
+
+            <!-- Akta Berkaitan -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon acts-icon">⚖️</div>
+                    <h2>Akta & Seksyen Berkaitan</h2>
+                </div>
+
+                <div class="act-item" onclick="toggleDetails(this)">
+                    <div class="act-name">Akta Kanak-Kanak 2001</div>
+                    <div class="act-details">
+                        <strong>Seksyen 31(d):</strong> Kesalahan menyebabkan atau membenarkan kanak-kanak diserang, ditinggalkan, disia-siakan atau didedahkan
+                        <br><strong>Hukuman:</strong> Denda tidak melebihi RM20,000 atau penjara tidak melebihi 10 tahun atau kedua-duanya
+                        <div class="act-section">Seksyen 31(d)</div>
+                    </div>
+                </div>
+
+                <div class="act-item" onclick="toggleDetails(this)">
+                    <div class="act-name">Kanun Keseksaan</div>
+                    <div class="act-details">
+                        <strong>Seksyen 323:</strong> Menyebabkan kecederaan secara sukarela
+                        <br><strong>Hukuman:</strong> Penjara sehingga 1 tahun atau denda sehingga RM2,000 atau kedua-duanya
+                        <div class="act-section">Seksyen 323</div>
+                    </div>
+                </div>
+
+                <div class="act-item" onclick="toggleDetails(this)">
+                    <div class="act-name">Kanun Keseksaan</div>
+                    <div class="act-details">
+                        <strong>Seksyen 324:</strong> Menyebabkan kecederaan dengan senjata atau cara berbahaya
+                        <br><strong>Hukuman:</strong> Penjara sehingga 10 tahun atau denda atau sebat atau kombinasi
+                        <div class="act-section">Seksyen 324</div>
+                    </div>
+                </div>
+
+                <div class="act-item" onclick="toggleDetails(this)">
+                    <div class="act-name">Kanun Keseksaan</div>
+                    <div class="act-details">
+                        <strong>Seksyen 352:</strong> Serangan atau kekerasan jenayah
+                        <br><strong>Hukuman:</strong> Penjara sehingga 3 bulan atau denda sehingga RM500 atau kedua-duanya
+                        <div class="act-section">Seksyen 352</div>
+                    </div>
+                </div>
+
+                <div class="act-item" onclick="toggleDetails(this)">
+                    <div class="act-name">Akta Pendidikan 1996</div>
+                    <div class="act-details">
+                        <strong>Peraturan Disiplin:</strong> Pelanggaran kod etika pelajar dan kakitangan pendidikan
+                        <br><strong>Tindakan:</strong> Gantung sekolah, buang sekolah, tindakan tatatertib
+                        <div class="act-section">Peraturan Disiplin</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 Sistem Analisis Kes | Maklumat ini adalah untuk rujukan sahaja</p>
+            <p style="margin-top: 10px; opacity: 0.8;">Sila rujuk peguam atau pihak berkuasa untuk nasihat undang-undang rasmi</p>
+        </div>
+    </div>
+
+    <!-- Modal untuk butiran tambahan -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2>Butiran Kes</h2>
+            <p style="margin-top: 20px; line-height: 1.8;">
+                Sila masukkan butiran lengkap kes di sini. Maklumat yang perlu disertakan:
+            </p>
+            <ul style="margin: 20px 0; line-height: 2;">
+                <li>Kronologi kejadian</li>
+                <li>Senarai saksi</li>
+                <li>Bukti fizikal</li>
+                <li>Laporan perubatan (jika ada)</li>
+                <li>Tindakan yang telah diambil</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function toggleDetails(element) {
+            const details = element.querySelector('.suspect-details, .act-details');
+            if (details) {
+                if (details.style.display === 'none' || !details.style.display) {
+                    details.style.display = 'block';
+                    element.style.background = '#e9ecef';
+                } else {
+                    details.style.display = 'none';
+                    element.style.background = '#f8f9fa';
+                }
+            }
+        }
+
+        function showDetails() {
+            document.getElementById('detailModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        // Tutup modal jika klik di luar
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Animasi untuk kad bila page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+    </script>
+</body>
+</html>
